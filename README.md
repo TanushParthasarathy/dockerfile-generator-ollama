@@ -30,7 +30,7 @@ The solution is a **quantized model**. Quantization means compressing the model,
 
 In this project I used `llama3.1:8b` with Ollama on a Windows laptop with 32 GB RAM.
 
-**What I learned:** model size and quantization decide how much memory the model needs and how fast it runs.
+Model size and quantization decide how much memory the model needs and how fast it runs.
 
 ### Step 2: Read the project files as context
 
@@ -86,7 +86,9 @@ docker build .
 
 If the build fails, the error message is sent back to Ollama with the Dockerfile. The model fixes the file, and the build is tried again. This loop continues until the build succeeds or a human reviews the problem.
 
-**What I learned:** this feedback loop is the most important part. Generate, test, read the error, fix, and test again. This is how AI output becomes reliable.
+This feedback loop is the most important part. Generate, test, read the error, fix, and test again. This is how AI output becomes reliable.
+
+The script tries a maximum of three attempts. If the build still fails after three attempts, it stops and manual intervention is needed to review and fix the Dockerfile. 
 
 ### Step 4: Test the same tool for Python, Node.js, and Go
 
