@@ -185,11 +185,11 @@ python generate_dockerfile.py
 
 The script asks:
 
-```text
-Enter the programming language:
-```
+The script asks:
 
-Type a language, for example `python`, and press Enter. The model generates a Dockerfile and the script prints it in the terminal.
+    Enter project folder path (press Enter for current folder):
+
+Press Enter to use the current folder. The script reads project context files, sends them to Ollama, saves the generated Dockerfile, runs docker build, and if the build fails, sends the error back to the model to fix it.
 
 ### 6. Review and test the generated Dockerfile
 

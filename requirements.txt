@@ -1,4 +1,1 @@
-- Python
-- Ollama
-- Llama 3.1 8B local open-weight model
-- Docker
+ollama==0.6.5

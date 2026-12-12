@@ -1,16 +1,10 @@
 import os
-<<<<<<< HEAD
-import ollama
-
-=======
 import subprocess
 import ollama
 
 MODEL = "llama3.1:8b"
 MAX_ATTEMPTS = 3
 
->>>>>>> bc06247 (Add project context reading and docker build fix loop)
-# Files that describe a project and its dependencies
 CONTEXT_FILES = ["requirements.txt", "package.json", "go.mod", "pom.xml", "build.gradle"]
 
 PROMPT = """
@@ -24,22 +18,16 @@ Include:
 - Setting working directory
 - Adding source code
 - Running the application
+
+Security and quality rules:
+- Use a current base image version, for example python:3.12-slim
+- Copy only the files needed. Never use COPY . . for the whole project
+- For pip, use: pip install --no-cache-dir --only-binary :all: -r requirements.txt
+- Create and use a non-root user
+- Use the real application file name from the project context for CMD
+- Do not add EXPOSE unless the project is a web server with a known port
 """
 
-<<<<<<< HEAD
-def read_project_context(project_path):
-    """Read dependency files from the project folder and return them as text."""
-    context_parts = []
-    for file_name in CONTEXT_FILES:
-        file_path = os.path.join(project_path, file_name)
-        if os.path.exists(file_path):
-            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-                content = f.read()
-            context_parts.append(f"File: {file_name}\n{content}")
-            print(f"Found context file: {file_name}")
-    return "\n\n".join(context_parts)
-
-=======
 FIX_PROMPT = """
 ONLY generate a corrected Dockerfile. Do not provide any description.
 
@@ -53,6 +41,14 @@ Docker build error:
 {error}
 
 Fix the Dockerfile so the build succeeds.
+
+Security and quality rules:
+- Use a current base image version, for example python:3.12-slim
+- Copy only the files needed. Never use COPY . . for the whole project
+- For pip, use: pip install --no-cache-dir --only-binary :all: -r requirements.txt
+- Create and use a non-root user
+- Use the real application file name from the project context for CMD
+- Do not add EXPOSE unless the project is a web server with a known port
 """
 
 def read_project_context(project_path):
@@ -67,21 +63,20 @@ def read_project_context(project_path):
             print(f"Found context file: {file_name}")
     return "\n\n".join(context_parts)
 
->>>>>>> bc06247 (Add project context reading and docker build fix loop)
+def list_project_files(project_path):
+    """List files in the project folder so the model knows real file names."""
+    files = []
+    for name in sorted(os.listdir(project_path)):
+        if name in ("venv", ".git", "__pycache__", "images"):
+            continue
+        files.append(name)
+    return "Project files:\n" + "\n".join(files)
+
 def clean_dockerfile(text):
     """Remove Markdown code fences if the model adds them."""
     text = text.strip()
     if text.startswith("```"):
         lines = text.splitlines()
-<<<<<<< HEAD
-        lines = lines[1:]  # remove first ``` line
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]  # remove last ``` line
-        text = "\n".join(lines)
-    return text.strip() + "\n"
-
-def generate_dockerfile(project_path):
-=======
         lines = lines[1:]
         if lines and lines[-1].strip() == "```":
             lines = lines[:-1]
@@ -107,42 +102,23 @@ def docker_build(project_path):
     print("\nRunning docker build...")
     result = subprocess.run(
         ["docker", "build", "-t", "ai-generated-app", project_path],
-    	capture_output=True,
-    	text=True,
-    	encoding="utf-8",
-    	errors="replace",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
-    output = result.stdout + "\n" + result.stderr
+    output = (result.stdout or "") + "\n" + (result.stderr or "")
     print(output)
     return result.returncode == 0, output
 
 if __name__ == "__main__":
     project_path = input("Enter project folder path (press Enter for current folder): ").strip() or "."
 
->>>>>>> bc06247 (Add project context reading and docker build fix loop)
-    context = read_project_context(project_path)
-    if not context:
+    context = list_project_files(project_path) + "\n\n" + read_project_context(project_path)
+    if "File:" not in context:
         language = input("No context file found. Enter the programming language: ")
-        context = f"Programming language: {language}"
+        context = context + f"\n\nProgramming language: {language}"
 
-<<<<<<< HEAD
-    response = ollama.chat(
-        model="llama3.1:8b",
-        messages=[{"role": "user", "content": PROMPT.format(context=context)}],
-    )
-    return clean_dockerfile(response["message"]["content"])
-
-if __name__ == "__main__":
-    project_path = input("Enter project folder path (press Enter for current folder): ").strip() or "."
-    dockerfile = generate_dockerfile(project_path)
-    print("\nGenerated Dockerfile:\n")
-    print(dockerfile)
-
-    output_path = os.path.join(project_path, "Dockerfile")
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(dockerfile)
-    print(f"Saved to: {output_path}")
-=======
     dockerfile = ask_model(PROMPT.format(context=context))
     print("\nGenerated Dockerfile:\n")
     print(dockerfile)
@@ -168,4 +144,3 @@ if __name__ == "__main__":
         print("\nFixed Dockerfile:\n")
         print(dockerfile)
         save_dockerfile(project_path, dockerfile)
->>>>>>> bc06247 (Add project context reading and docker build fix loop)
