@@ -7,6 +7,7 @@
 # No cloud API is used. The model runs completely on my local machine.
 
 # 
+<img width="1092" height="591" alt="image" src="https://github.com/user-attachments/assets/4bb3890f-ef37-4730-a040-015d49b9de8d" />
 
 # \## How it works
 
