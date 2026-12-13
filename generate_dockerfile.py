@@ -1,6 +1,7 @@
 import os
 import subprocess
 import ollama
+from pathlib import Path
 
 MODEL = "llama3.1:8b"
 MAX_ATTEMPTS = 3
@@ -50,6 +51,22 @@ Security and quality rules:
 - Use the real application file name from the project context for CMD
 - Do not add EXPOSE unless the project is a web server with a known port
 """
+
+def validate_project_path(user_input):
+    """Return a safe absolute project folder path, or stop with a clear error.
+
+    The folder must exist and must be inside the current working folder.
+    This blocks path traversal such as ../../etc and stops a path starting
+    with '-' from being treated as a docker command option.
+    """
+    base = Path.cwd().resolve()
+    candidate = (base / user_input).resolve() if not Path(user_input).is_absolute() else Path(user_input).resolve()
+    if candidate != base and base not in candidate.parents:
+        raise ValueError("Project folder must be inside the current folder.")
+    if not candidate.is_dir():
+        raise ValueError(f"Project folder does not exist: {candidate}")
+    return str(candidate)
+
 
 def read_project_context(project_path):
     """Read dependency files from the project folder and return them as text."""
@@ -112,8 +129,12 @@ def docker_build(project_path):
     return result.returncode == 0, output
 
 if __name__ == "__main__":
-    project_path = input("Enter project folder path (press Enter for current folder): ").strip() or "."
-
+    raw_path = input("Enter project folder path (press Enter for current folder): ").strip() or "."
+    try:
+        project_path = validate_project_path(raw_path)
+    except ValueError as error:
+        print(f"Error: {error}")
+        raise SystemExit(1)
     context = list_project_files(project_path) + "\n\n" + read_project_context(project_path)
     if "File:" not in context:
         language = input("No context file found. Enter the programming language: ")
