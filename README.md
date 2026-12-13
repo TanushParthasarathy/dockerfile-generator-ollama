@@ -88,7 +88,7 @@ If the build fails, the error message is sent back to Ollama with the Dockerfile
 
 This feedback loop is the most important part. Generate, test, read the error, fix, and test again. This is how AI output becomes reliable.
 
-The script tries a maximum of three attempts. If the build still fails after three attempts, it stops and manual intervention is needed to review and fix the Dockerfile. 
+The script tries a maximum of three attempts. If the build still fails after three attempts, it stops and manual intervention is needed to review and fix the Dockerfile.
 
 ### Step 4: Test the same tool for Python, Node.js, and Go
 
@@ -102,7 +102,7 @@ The same generator flow is tested for different programming languages. Only the 
 
 Each generated Dockerfile is tested with `docker build` before it is accepted.
 
-Important takeaway:  one prompt-based tool can support many languages, as long as the context and best-practice rules are clear for each language.
+Important takeaway: one prompt-based tool can support many languages, as long as the context and best-practice rules are clear for each language.
 
 ## Basic requirements to run this project
 
@@ -184,8 +184,6 @@ The `requirements.txt` contains the `ollama` Python library, which my script use
 ```bash
 python generate_dockerfile.py
 ```
-
-The script asks:
 
 The script asks:
 
